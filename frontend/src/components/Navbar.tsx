@@ -55,9 +55,9 @@ export default function Navbar() {
                   Admin
                 </Link>
               )}
-              <span className="eyebrow" style={{ color: 'var(--moss)' }}>
+              <Link to="/profile" className="eyebrow" style={{ color: 'var(--moss)' }}>
                 {user.name.split(' ')[0]}
-              </span>
+              </Link>
               <button onClick={handleLogout} className="btn btn-outline" style={{ padding: '8px 16px' }}>
                 Log out
               </button>

@@ -6,14 +6,39 @@ const getHeaders = (token?: string | null) => {
 };
 
 export const api = {
-  register: (payload: any): Promise<{ token: string; user: User }> =>
+  register: (payload: any): Promise<{ message: string; user: User }> =>
     axiosInstance.post('/auth/register', payload).then((res) => res.data),
-  login: (payload: any): Promise<{ token: string; user: User }> =>
+  login: (payload: any): Promise<{ accessToken: string; user: User }> =>
     axiosInstance.post('/auth/login', payload).then((res) => res.data),
+  googleLogin: (idToken: string): Promise<{ accessToken: string; user: User }> =>
+    axiosInstance.post('/auth/google', { idToken }).then((res) => res.data),
+  logout: (): Promise<{ message: string }> =>
+    axiosInstance.post('/auth/logout').then((res) => res.data),
+  verifyEmail: (token: string): Promise<{ message: string }> =>
+    axiosInstance.post('/auth/verify-email', { token }).then((res) => res.data),
+  forgotPassword: (email: string): Promise<{ message: string }> =>
+    axiosInstance.post('/auth/forgot-password', { email }).then((res) => res.data),
+  resetPassword: (payload: any): Promise<{ message: string }> =>
+    axiosInstance.post('/auth/reset-password', payload).then((res) => res.data),
+  changePassword: (payload: any, token?: string | null): Promise<{ message: string }> =>
+    axiosInstance.put('/auth/change-password', payload, getHeaders(token)).then((res) => res.data),
   getProfile: (token?: string | null): Promise<{ user: User }> =>
     axiosInstance.get('/auth/me', getHeaders(token)).then((res) => res.data),
   updateProfile: (payload: any, token?: string | null): Promise<{ user: User }> =>
     axiosInstance.put('/auth/me', payload, getHeaders(token)).then((res) => res.data),
+  uploadAvatar: (formData: FormData, token?: string | null): Promise<{ user: User }> =>
+    axiosInstance.put('/auth/profile/avatar', formData, {
+      headers: {
+        Authorization: token ? `Bearer ${token}` : '',
+        'Content-Type': 'multipart/form-data'
+      }
+    }).then((res) => res.data),
+  deactivateAccount: (token?: string | null): Promise<{ message: string }> =>
+    axiosInstance.post('/auth/deactivate', {}, getHeaders(token)).then((res) => res.data),
+  deleteAccount: (token?: string | null): Promise<{ message: string }> =>
+    axiosInstance.delete('/auth/delete-account', getHeaders(token)).then((res) => res.data),
+  getSessions: (token?: string | null): Promise<{ sessions: any[] }> =>
+    axiosInstance.get('/auth/sessions', getHeaders(token)).then((res) => res.data),
 
   getProducts: (params: any = {}): Promise<{ products: Product[]; total: number; page: number; pages: number }> => {
     const query = new URLSearchParams(

@@ -1,4 +1,6 @@
 import express from 'express';
+import cookieParser from 'cookie-parser';
+import path from 'path';
 import config from './core/config/config';
 import connectDB from './core/database/db';
 import logger from './core/logger/logger';
@@ -31,6 +33,8 @@ app.use(helmetMiddleware());
 app.use(corsMiddleware());
 app.use(compressionMiddleware());
 app.use(express.json());
+app.use(cookieParser());
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // Set up request logger
 app.use(loggingMiddleware);

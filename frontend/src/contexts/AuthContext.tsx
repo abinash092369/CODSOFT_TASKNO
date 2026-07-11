@@ -7,8 +7,9 @@ interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
-  logout: () => void;
+  register: (name: string, email: string, password: string) => Promise<{ message: string; user: User }>;
+  googleLogin: (idToken: string) => Promise<void>;
+  logout: () => Promise<void>;
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
 }
 
@@ -19,6 +20,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Auto-login trigger
   useEffect(() => {
     if (!token) {
       setLoading(false);
@@ -34,10 +36,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, [token]);
 
-  function loginWithResponse(data: { token: string; user: User }) {
-    setToken(data.token);
+  function loginWithResponse(data: { accessToken: string; user: User }) {
+    setToken(data.accessToken);
     setUser(data.user);
-    localStorage.setItem('basecamp_token', data.token);
+    localStorage.setItem('basecamp_token', data.accessToken);
   }
 
   async function login(email: string, password: string) {
@@ -47,17 +49,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function register(name: string, email: string, password: string) {
     const data = await api.register({ name, email, password });
+    return data;
+  }
+
+  async function googleLogin(idToken: string) {
+    const data = await api.googleLogin(idToken);
     loginWithResponse(data);
   }
 
-  function logout() {
+  async function logout() {
+    try {
+      await api.logout();
+    } catch {
+      // Proceed with local logout cleanup even if server request fails
+    }
     setToken(null);
     setUser(null);
     localStorage.removeItem('basecamp_token');
   }
 
   return (
-    <AuthContext.Provider value={{ token, user, loading, login, register, logout, setUser }}>
+    <AuthContext.Provider value={{ token, user, loading, login, register, googleLogin, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );
