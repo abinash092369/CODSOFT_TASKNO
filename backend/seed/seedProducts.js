@@ -1,8 +1,8 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
-const connectDB = require('../config/db');
-const Product = require('../models/Product');
-const User = require('../models/User');
+const connectDB = require('../src/core/database/db');
+const Product = require('../src/modules/products/models/Product');
+const User = require('../src/modules/auth/models/User');
 
 const ADMIN_EMAIL = 'admin@basecamp.gear';
 const ADMIN_PASSWORD = 'basecamp-admin-1';

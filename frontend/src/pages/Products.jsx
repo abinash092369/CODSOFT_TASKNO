@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { api } from '../api/client';
-import ProductCard from '../components/ProductCard';
-import FilterSidebar from '../components/FilterSidebar';
+import { api } from '@/services/api';
+import ProductCard from '@/features/products/components/ProductCard';
+import FilterSidebar from '@/features/products/components/FilterSidebar';
+import ProductGridSkeleton from '@/components/skeletons/ProductGridSkeleton';
 
 export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -57,13 +58,13 @@ export default function Products() {
         <FilterSidebar categories={categories} filters={filters} onChange={handleFilterChange} />
 
         <div>
-          {loading && <p style={{ color: 'var(--moss)' }}>Loading gear...</p>}
           {error && <p className="error-text">{error}</p>}
+          {loading && <ProductGridSkeleton count={6} />}
           {!loading && !error && products.length === 0 && (
             <p style={{ color: 'var(--moss)' }}>No products match those filters. Try clearing some.</p>
           )}
 
-          {!loading && !error && (
+          {!loading && !error && products.length > 0 && (
             <>
               <p style={{ color: 'var(--moss)', marginBottom: 16, fontSize: 14 }}>
                 {meta.total} item{meta.total === 1 ? '' : 's'} found

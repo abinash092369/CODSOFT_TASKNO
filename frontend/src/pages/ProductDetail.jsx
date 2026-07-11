@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { api } from '../api/client';
-import { useCart } from '../context/CartContext';
+import { api } from '@/services/api';
+import { useCart } from '@/contexts/CartContext';
+import ProductDetailSkeleton from '@/components/skeletons/ProductDetailSkeleton';
 
 export default function ProductDetail() {
   const { slug } = useParams();
@@ -12,13 +13,16 @@ export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState('');
   const [added, setAdded] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setAdded(false);
+    setLoading(true);
     api
       .getProduct(slug)
       .then((data) => setProduct(data.product))
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, [slug]);
 
   if (error) {
@@ -32,12 +36,8 @@ export default function ProductDetail() {
     );
   }
 
-  if (!product) {
-    return (
-      <div className="container" style={{ padding: '64px 24px' }}>
-        <p style={{ color: 'var(--moss)' }}>Loading...</p>
-      </div>
-    );
+  if (loading || !product) {
+    return <ProductDetailSkeleton />;
   }
 
   const outOfStock = product.stock <= 0;

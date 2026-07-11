@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api/client';
-import ProductCard from '../components/ProductCard';
+import { api } from '@/services/api';
+import ProductCard from '@/features/products/components/ProductCard';
+import ProductGridSkeleton from '@/components/skeletons/ProductGridSkeleton';
 
 export default function Home() {
   const [featured, setFeatured] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     api
       .getFeatured()
       .then((data) => setFeatured(data.products))
-      .catch(() => setFeatured([]));
+      .catch(() => setFeatured([]))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -46,17 +49,21 @@ export default function Home() {
             View all &rarr;
           </Link>
         </div>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-            gap: 20
-          }}
-        >
-          {featured.map((p) => (
-            <ProductCard key={p._id} product={p} />
-          ))}
-        </div>
+        {loading ? (
+          <ProductGridSkeleton count={4} />
+        ) : (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+              gap: 20
+            }}
+          >
+            {featured.map((p) => (
+              <ProductCard key={p._id} product={p} />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api/client';
-import { useAuth } from '../context/AuthContext';
+import { api } from '@/services/api';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function Orders() {
   const { token } = useAuth();
